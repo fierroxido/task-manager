@@ -13,7 +13,7 @@ export default function App() {
   const [tagId, setTagId] = useState('')
 
   const activeTag = tags.some((t) => t.id === tagId) ? tagId : ''
-  const visible = filterTasks(tasks, filter, activeTag)
+  const visible = filterTasks(tasks, filter, activeTag).filter((t) => !t.parentId)
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-6">
@@ -29,7 +29,9 @@ export default function App() {
       />
       <TaskList
         tasks={visible}
+        allTasks={tasks}
         tags={tags}
+        onAdd={addTask}
         onToggle={toggleTask}
         onUpdate={updateTask}
         onDelete={deleteTask}

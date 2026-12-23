@@ -9,17 +9,23 @@ export function useTasks() {
 
   const addTask = (data) => {
     const title = normalize(data.title)
+    const parentId = data.parentId ?? null
     if (!title) return { ok: false, error: 'Escribe un título' }
-    if (tasks.some((t) => normalize(t.title) === title))
+    if (tasks.some((t) => t.parentId === parentId && normalize(t.title) === title))
       return { ok: false, error: DUP_TASK }
-    setTasks((prev) => [createTask(data), ...prev])
+    setTasks((prev) => [createTask({ ...data, parentId }), ...prev])
     return { ok: true }
   }
 
   const updateTask = (id, changes) => {
     if (changes.title !== undefined) {
+      const me = tasks.find((t) => t.id === id)
       const title = normalize(changes.title)
-      if (tasks.some((t) => t.id !== id && normalize(t.title) === title))
+      if (
+        tasks.some(
+          (t) => t.id !== id && t.parentId === me.parentId && normalize(t.title) === title
+        )
+      )
         return { ok: false, error: DUP_TASK }
     }
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...changes } : t)))
@@ -35,7 +41,21 @@ export function useTasks() {
       )
     )
 
-  const deleteTask = (id) => setTasks((prev) => prev.filter((t) => t.id !== id))
+  const deleteTask = (id) =>
+    setTasks((prev) => {
+      const ids = new Set([id])
+      let added = true
+      while (added) {
+        added = false
+        for (const t of prev) {
+          if (t.parentId && ids.has(t.parentId) && !ids.has(t.id)) {
+            ids.add(t.id)
+            added = true
+          }
+        }
+      }
+      return prev.filter((t) => !ids.has(t.id))
+    })
 
   const addTag = (name) => {
     const n = normalize(name)

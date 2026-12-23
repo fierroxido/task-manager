@@ -7,17 +7,16 @@ export const STATUS = {
   DONE: 'done',
 }
 
-// Normaliza texto para comparar: sin espacios sobrantes ni mayúsculas
 export const normalize = (s) => s.trim().toLowerCase()
 
-export function createTask({ title, tagIds = [], dueDate = null }) {
+export function createTask({ title, tagIds = [], dueDate = null, parentId = null }) {
   return {
     id: crypto.randomUUID(),
     title: title.trim(),
     status: STATUS.TODO,
     tagIds,
     dueDate,
-    parentId: null,
+    parentId,
     createdAt: new Date().toISOString(),
   }
 }
